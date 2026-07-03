@@ -5,10 +5,9 @@ import { requireRole } from "../middleware/roles.js";
 
 const router = Router();
 
-router.use(requireAuth);
 router.get("/", listEvents);
-router.post("/", requireRole("admin"), createEvent);
-router.patch("/:id", requireRole("admin"), updateEvent);
-router.delete("/:id", requireRole("admin"), deleteEvent);
+router.post("/", requireAuth, requireRole("admin"), createEvent);
+router.patch("/:id", requireAuth, requireRole("admin"), updateEvent);
+router.delete("/:id", requireAuth, requireRole("admin"), deleteEvent);
 
 export default router;

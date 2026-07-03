@@ -1,30 +1,25 @@
+import { verifyToken } from "../utils/jwt.js";
 import { User } from "../models/User.js";
 import { HttpError } from "../utils/httpError.js";
-import { verifyToken } from "../utils/jwt.js";
 
-export const requireAuth = async (req, _res, next) => {
+export const requireAuth = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
+    const token = req.headers.authorization?.split(" ")[1];
 
-    if (!authHeader?.startsWith("Bearer ")) {
-      throw new HttpError(401, "Authentication token is required");
+    if (!token) {
+      throw new HttpError(401, "Missing authorization token");
     }
 
-    const token = authHeader.split(" ")[1];
-    const payload = verifyToken(token);
-    const user = await User.findById(payload.sub);
+    const userId = verifyToken(token);
+    const user = await User.findById(userId);
 
     if (!user) {
-      throw new HttpError(401, "User no longer exists");
+      throw new HttpError(401, "User not found");
     }
 
     req.user = user;
     next();
   } catch (error) {
-    if (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError") {
-      return next(new HttpError(401, "Invalid or expired authentication token"));
-    }
-
     next(error);
   }
 };

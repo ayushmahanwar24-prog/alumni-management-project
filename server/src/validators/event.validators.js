@@ -1,9 +1,12 @@
 import { z } from "zod";
 
 export const eventSchema = z.object({
-  title: z.string().trim().min(2).max(160),
-  description: z.string().trim().min(10).max(2000),
-  eventDate: z.coerce.date(),
-  mode: z.enum(["online", "offline", "hybrid"]).default("online"),
-  venue: z.string().trim().max(160).optional().or(z.literal(""))
+  title: z.string().trim().min(5).max(150),
+  description: z.string().min(10).max(2000),
+  eventDate: z.coerce.date().min(new Date()),
+  location: z.string().min(2),
+  registrationLink: z.string().url().optional(),
+  eventType: z.enum(["Webinar", "Meetup", "Conference", "Workshop", "Networking"]).default("Meetup"),
+  capacity: z.number().positive().optional(),
+  thumbnail: z.string().url().optional()
 });

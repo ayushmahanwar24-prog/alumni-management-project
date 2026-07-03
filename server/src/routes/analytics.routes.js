@@ -4,7 +4,6 @@ import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
 
-router.use(requireAuth);
-router.get("/dashboard", getDashboardAnalytics);
+router.get("/dashboard", requireAuth, getDashboardAnalytics);
 
 export default router;

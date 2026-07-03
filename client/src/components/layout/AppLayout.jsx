@@ -1,106 +1,89 @@
-import { Bell, BriefcaseBusiness, CalendarDays, LayoutDashboard, LogOut, Menu, Users } from "lucide-react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { Button } from "../ui/Button.jsx";
+import { LayoutDashboard, LogOut, Users, BriefcaseBusiness, CalendarDays, Menu, X } from "lucide-react";
+import { useState } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore.js";
+import toast from "react-hot-toast";
 
 const navItems = [
-  { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-  { label: "Alumni", icon: Users, href: "/alumni" },
-  { label: "Events", icon: CalendarDays, href: "/events" },
-  { label: "Jobs", icon: BriefcaseBusiness, href: "/jobs" }
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Alumni", href: "/alumni", icon: Users },
+  { label: "Jobs", href: "/jobs", icon: BriefcaseBusiness },
+  { label: "Events", href: "/events", icon: CalendarDays }
 ];
 
 export const AppLayout = () => {
-  const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
-  const currentPage = navItems.find((item) => item.href === location.pathname)?.label || "Dashboard";
+  const { user, logout } = useAuthStore();
+
+  const handleLogout = () => {
+    logout();
+    toast.success("Logged out successfully");
+  };
 
   return (
-    <div className="min-h-screen bg-surface">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-line bg-white px-4 py-5 lg:block">
-        <div className="mb-8 flex items-center gap-3 px-2">
-          <div className="grid h-10 w-10 place-items-center rounded-md bg-ink text-sm font-bold text-white">
-            AM
+    <div className="flex h-screen bg-surface">
+      <button
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        className="fixed left-4 top-4 z-40 rounded-md bg-white p-2 md:hidden"
+      >
+        {sidebarOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+      </button>
+
+      <aside
+        className={`fixed left-0 top-0 h-screen w-64 transform bg-white shadow-lg transition-transform duration-300 ease-in-out md:relative md:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        } z-30`}
+      >
+        <div className="flex h-full flex-col">
+          <div className="border-b border-line px-6 py-6">
+            <h1 className="text-xl font-bold text-brand-700">AlumniHub</h1>
           </div>
-          <div>
-            <p className="text-sm font-semibold text-ink">AlumniSync</p>
-            <p className="text-xs text-muted">Cloud alumni platform</p>
+
+          <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+            {navItems.map((item) => {
+              const isActive = location.pathname === item.href;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`flex items-center gap-3 rounded-md px-4 py-3 text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-brand-50 text-brand-700"
+                      : "text-muted hover:bg-surface hover:text-ink"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="border-t border-line px-4 py-4">
+            <div className="mb-4 rounded-md bg-surface p-3">
+              <p className="text-xs font-semibold text-muted uppercase">Logged in as</p>
+              <p className="mt-1 text-sm font-medium text-ink">{user?.name}</p>
+              <p className="text-xs text-muted">{user?.email}</p>
+            </div>
+            <button
+              onClick={handleLogout}
+              className="flex w-full items-center gap-2 rounded-md bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
+            >
+              <LogOut className="h-4 w-4" />
+              Logout
+            </button>
           </div>
         </div>
-        <nav className="space-y-1">
-          {navItems.map((item) => (
-            <NavLink
-              className={({ isActive }) =>
-                `flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium ${
-                  isActive ? "bg-slate-100 text-ink" : "text-muted hover:bg-slate-50 hover:text-ink"
-                }`
-              }
-              end
-              to={item.href}
-              key={item.label}
-            >
-              <item.icon className="h-4 w-4" />
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
       </aside>
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-10 border-b border-line bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted">Alumni Management</p>
-              <h1 className="truncate text-lg font-semibold text-ink sm:text-xl">{currentPage}</h1>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                aria-label="Main menu"
-                className="grid h-10 w-10 place-items-center rounded-md border border-line bg-white text-muted hover:text-ink lg:hidden"
-                type="button"
-              >
-                <Menu className="h-4 w-4" />
-              </button>
-              <button
-                aria-label="Notifications"
-                className="grid h-10 w-10 place-items-center rounded-md border border-line bg-white text-muted hover:text-ink"
-                type="button"
-              >
-                <Bell className="h-4 w-4" />
-              </button>
-              <div className="hidden text-right sm:block">
-                <p className="text-sm font-semibold text-ink">{user?.name}</p>
-                <p className="text-xs text-muted">{user?.email}</p>
-              </div>
-              <Button onClick={logout} variant="secondary">
-                <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Logout</span>
-              </Button>
-            </div>
-          </div>
-          <nav className="mt-3 flex gap-2 overflow-x-auto lg:hidden">
-            {navItems.map((item) => (
-              <NavLink
-                className={({ isActive }) =>
-                  `flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium ${
-                    isActive ? "bg-slate-100 text-ink" : "text-muted hover:bg-slate-50 hover:text-ink"
-                  }`
-                }
-                end
-                key={item.label}
-                to={item.href}
-              >
-                <item.icon className="h-4 w-4" />
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-        </header>
-        <main className="px-4 py-6 sm:px-6">
+      <main className="flex-1 overflow-auto">
+        <div className="px-4 py-6 md:px-8 md:py-8">
           <Outlet />
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };

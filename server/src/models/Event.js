@@ -2,41 +2,56 @@ import mongoose from "mongoose";
 
 const eventSchema = new mongoose.Schema(
   {
+    postedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
+    },
     title: {
       type: String,
       required: true,
       trim: true,
-      maxlength: 160
+      maxlength: 150
     },
     description: {
       type: String,
       required: true,
-      trim: true,
       maxlength: 2000
     },
     eventDate: {
       type: Date,
       required: true
     },
-    mode: {
+    location: {
       type: String,
-      enum: ["online", "offline", "hybrid"],
-      default: "online"
-    },
-    venue: {
-      type: String,
-      trim: true,
-      maxlength: 160
-    },
-    postedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
       required: true
-    }
+    },
+    registrationLink: String,
+    eventType: {
+      type: String,
+      enum: ["Webinar", "Meetup", "Conference", "Workshop", "Networking"],
+      default: "Meetup"
+    },
+    capacity: Number,
+    registrations: [
+      {
+        alumnus: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User"
+        },
+        registeredAt: {
+          type: Date,
+          default: Date.now
+        }
+      }
+    ],
+    thumbnail: String
   },
-  { timestamps: true }
+  {
+    timestamps: true
+  }
 );
 
-eventSchema.index({ title: "text", description: "text", venue: "text" });
+eventSchema.index({ title: "text", description: "text", eventDate: 1 });
 
 export const Event = mongoose.model("Event", eventSchema);

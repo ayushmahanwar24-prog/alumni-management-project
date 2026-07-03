@@ -1,27 +1,11 @@
 import mongoose from "mongoose";
 
-const employmentSchema = new mongoose.Schema(
-  {
-    company: { type: String, trim: true, maxlength: 120 },
-    role: { type: String, trim: true, maxlength: 120 },
-    location: { type: String, trim: true, maxlength: 120 },
-    status: {
-      type: String,
-      enum: ["employed", "seeking", "studying", "entrepreneur", "other"],
-      default: "seeking"
-    },
-    startedAt: Date
-  },
-  { _id: false }
-);
-
 const alumniProfileSchema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
-      index: true
+      required: true
     },
     fullName: {
       type: String,
@@ -29,79 +13,64 @@ const alumniProfileSchema = new mongoose.Schema(
       trim: true,
       maxlength: 120
     },
-    email: {
-      type: String,
-      required: true,
-      lowercase: true,
-      trim: true,
-      maxlength: 120
-    },
-    phone: {
-      type: String,
-      trim: true,
-      maxlength: 30
-    },
-    city: {
-      type: String,
-      trim: true,
-      maxlength: 80
-    },
     batch: {
       type: Number,
       required: true,
-      min: 1950,
-      max: 2100
+      min: 1980,
+      max: new Date().getFullYear() + 5
     },
     department: {
       type: String,
       required: true,
-      trim: true,
-      maxlength: 120
+      enum: ["Computer Science", "Engineering", "Business", "Arts", "Science", "Commerce"]
     },
-    degree: {
+    email: {
       type: String,
-      trim: true,
-      maxlength: 120
+      required: true,
+      lowercase: true,
+      trim: true
     },
-    gpa: {
-      type: Number,
-      min: 0,
-      max: 10
+    phone: {
+      type: String,
+      default: null
     },
-    skills: [
-      {
+    city: {
+      type: String,
+      default: null
+    },
+    employment: {
+      company: {
         type: String,
-        trim: true,
-        maxlength: 50
+        default: null
+      },
+      designation: {
+        type: String,
+        default: null
+      },
+      joinDate: {
+        type: Date,
+        default: null
       }
-    ],
-    cvUrl: {
-      type: String,
-      trim: true,
-      maxlength: 500
     },
-    summary: {
+    linkedinProfile: {
       type: String,
-      trim: true,
-      maxlength: 1000
+      default: null
     },
-    employment: employmentSchema,
-    isVerified: {
-      type: Boolean,
-      default: false
+    cvLink: {
+      type: String,
+      default: null
+    },
+    bio: {
+      type: String,
+      maxlength: 500,
+      default: null
     }
   },
-  { timestamps: true }
+  {
+    timestamps: true
+  }
 );
 
-alumniProfileSchema.index({
-  fullName: "text",
-  email: "text",
-  department: "text",
-  city: "text",
-  skills: "text",
-  "employment.company": "text",
-  "employment.role": "text"
-});
+alumniProfileSchema.index({ fullName: "text", email: "text", department: "text", batch: 1 });
 
 export const AlumniProfile = mongoose.model("AlumniProfile", alumniProfileSchema);

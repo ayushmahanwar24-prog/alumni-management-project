@@ -1,16 +1,15 @@
-import { ZodError } from "zod";
-
-export const errorHandler = (error, _req, res, _next) => {
-  if (error instanceof ZodError) {
-    return res.status(400).json({
-      message: "Validation failed",
-      errors: error.flatten().fieldErrors
-    });
+export const errorHandler = (err, _req, res, _next) => {
+  if (err.name === "ZodError") {
+    const formatted = err.errors.map((e) => `${e.path.join(".")}: ${e.message}`);
+    return res.status(400).json({ error: "Validation error", details: formatted });
   }
 
-  const statusCode = error.statusCode || 500;
+  if (err.code === 11000) {
+    const field = Object.keys(err.keyPattern)[0];
+    return res.status(409).json({ error: `${field} already exists` });
+  }
 
-  return res.status(statusCode).json({
-    message: error.message || "Internal server error"
-  });
+  const status = err.status || 500;
+  const message = err.message || "Internal server error";
+  res.status(status).json({ error: message });
 };
